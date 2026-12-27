@@ -1,0 +1,3 @@
+# MeshMint 的文本生成、STL / OBJ / GLB 导出、CLI 和 HTTP 服务只用 Python 标准库。
+# 只有「图片 → 浮雕」需要 Pillow；不安装也不影响其余功能。
+Pillow>=10.0

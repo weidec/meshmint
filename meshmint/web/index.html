@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080d0c">
+  <title>MeshMint · 本地 3D 模型生成器</title>
+  <meta name="description" content="MeshMint 是完全本地运行的 3D 模型生成器：把文字提示词或一张图片变成真实的 STL、OBJ、GLB 网格，并在浏览器中实时预览。">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h7"/><circle cx="18.5" cy="17.5" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.6h-4.6"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-wire" viewBox="0 0 24 24"><path d="M12 3 21.5 20H2.5Z"/><path d="M12 3v17M2.5 20l9.5-7.6 9.5 7.6"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 4.7 4.7L19.5 6.8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 22 20.5H2Z"/><path d="M12 9.5v5m0 3v.01"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.7" cy="8.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.3" cy="8.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.7" cy="15.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.3" cy="15.3" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M18.4 5.6l-2.5 2.5M8.1 15.9l-2.5 2.5"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-vase" viewBox="0 0 24 24"><path d="M8.5 3h7M10 3c0 3-3.2 4.2-3.2 8 0 3 1.9 4.6 2 7.2L7.8 21h8.4l-1-2.8c.1-2.6 2-4.2 2-7.2 0-3.8-3.2-5-3.2-8"/><path d="M9.3 8.4c1.6 1.4 3.8 1.4 5.4 0M8.6 14.6c2.2 1.4 4.6 1.4 6.8 0"/></symbol>
+    <symbol id="i-lantern" viewBox="0 0 24 24"><path d="M12 2v3M8.5 5h7l3.1 9.2H5.4Z"/><path d="M10.2 5 9.2 14.2M12 5v9.2m1.8-9.2 1 9.2"/><path d="M9.2 17.5h5.6M10.2 17.5v3.2h3.6v-3.2"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3.3" transform="rotate(32 12 12)"/><ellipse cx="12" cy="12" rx="8" ry="3.3" transform="rotate(-32 12 12)"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18c-.3 4.8-3.8 7.8-9 7.8s-8.7-3-9-7.8Z"/><path d="M3 11c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/><path d="M7.5 21h9"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2.2v3.3M12 18.5v3.3M2.2 12h3.3M18.5 12h3.3M5.1 5.1l2.3 2.3M16.6 16.6l2.3 2.3M18.9 5.1l-2.3 2.3M7.4 16.6l-2.3 2.3"/></symbol>
+    <symbol id="i-column" viewBox="0 0 24 24"><path d="M4 3.5h16M6.5 6.5h11M6.5 6.5c0 1.8 1.4 2 1.4 3.6M17.5 6.5c0 1.8-1.4 2-1.4 3.6"/><path d="M8.4 6.5v11.3M10.8 6.5v11.3M13.2 6.5v11.3M15.6 6.5v11.3"/><path d="M6.5 17.8h11M4 21h16"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 44 44" role="img" aria-label="MeshMint">
+          <defs>
+            <linearGradient id="bm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#183c31"/><stop offset="1" stop-color="#0b1915"/></linearGradient>
+            <linearGradient id="bm-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ffea"/><stop offset="1" stop-color="#55dfb0"/></linearGradient>
+          </defs>
+          <rect x="1" y="1" width="42" height="42" rx="11" fill="url(#bm-bg)" stroke="#2c5144"/>
+          <path d="M22 8 35 15.5v13L22 36 9 28.5v-13Z" fill="none" stroke="#8bf3cc" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M22 8v14m0 0 13-6.5M22 22 9 15.5M22 22v14" fill="none" stroke="#8bf3cc" stroke-width="1.1" opacity=".55"/>
+          <path d="M22 22 29.2 18v8L22 30.2Z" fill="url(#bm-face)"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-name">MeshMint<span class="brand-dot">.</span><span class="brand-version">v1.0</span></div>
+          <div class="brand-sub">本地 3D 模型生成器<span class="brand-en">LOCAL MESH STUDIO</span></div>
+        </div>
+      </div>
+      <div class="topbar-center" aria-hidden="true">
+        <span class="topbar-rule"></span>
+        <span class="topbar-kicker">TEXT / IMAGE</span>
+        <svg class="icon topbar-arrow"><use href="#i-arrow"></use></svg>
+        <span class="topbar-kicker is-accent">REAL MESH</span>
+        <span class="topbar-rule"></span>
+      </div>
+      <div class="topbar-right">
+        <span class="pill" id="engine-pill"><span class="pill-dot"></span><span id="engine-text">连接本地引擎…</span></span>
+        <span class="format-chips" aria-label="支持导出 STL、OBJ、GLB"><span>STL</span><span>OBJ</span><span>GLB</span></span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel controls" aria-label="生成控制">
+        <div class="panel-head">
+          <span class="panel-index">01</span>
+          <h2>输入 <span>INPUT</span></h2>
+          <span class="panel-meta">离线 · LOCAL</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="输入方式">
+          <button class="tab is-active" id="tab-btn-text" type="button" role="tab" aria-selected="true" aria-controls="tab-text">
+            <svg class="icon"><use href="#i-text"></use></svg>文本 → 3D
+          </button>
+          <button class="tab" id="tab-btn-image" type="button" role="tab" aria-selected="false" aria-controls="tab-image" tabindex="-1">
+            <svg class="icon"><use href="#i-image"></use></svg>图片 → 浮雕
+          </button>
+        </div>
+
+        <div class="tab-panel" id="tab-text" role="tabpanel" aria-labelledby="tab-btn-text">
+          <div class="field-head">
+            <label for="prompt">提示词</label><span class="field-en">PROMPT</span>
+            <span class="char-count" id="prompt-count">0 / 500</span>
+          </div>
+          <textarea id="prompt" class="prompt" rows="2" maxlength="500" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="例如：扭转花瓶，螺旋棱线，高约 130 mm"></textarea>
+
+          <div class="field-head">
+            <span class="label">一键示例</span><span class="field-en">EXAMPLES</span><span class="hint">点击即生成</span>
+          </div>
+          <div class="examples" id="examples"></div>
+
+          <div class="field-head">
+            <span class="label">造型家族</span><span class="field-en">FAMILY</span><span class="hint" id="family-mode-hint"></span>
+          </div>
+          <div class="families" id="families"></div>
+
+          <div class="field-head">
+            <span class="label">参数</span><span class="field-en">PARAMETERS</span><span class="hint">改动滑块优先于提示词</span>
+            <button type="button" class="link-btn" id="btn-reset-params" title="恢复当前家族的默认参数，并释放滑块优先级">重置</button>
+          </div>
+          <div class="params" id="text-params"></div>
+
+          <div class="seed-row">
+            <label for="seed">随机种子 <span>SEED</span></label>
+            <div class="seed-input">
+              <input id="seed" type="number" inputmode="numeric" min="0" max="2147483647" step="1" value="7" aria-label="随机种子（0–2147483647）">
+              <button type="button" class="icon-btn" id="btn-seed" title="随机换一个种子" aria-label="随机种子"><svg class="icon"><use href="#i-dice"></use></svg></button>
+            </div>
+          </div>
+          <p class="form-error" id="text-error" role="alert" hidden></p>
+          <button type="button" class="btn btn-primary btn-generate" id="btn-generate-text">
+            <span class="btn-main"><span class="btn-step">RUN</span>生成网格</span>
+            <svg class="icon"><use href="#i-arrow"></use></svg>
+          </button>
+          <p class="generate-note">真实三角网格 · 关键词解析 + 参数化几何 · 同输入同输出</p>
+        </div>
+
+        <div class="tab-panel" id="tab-image" role="tabpanel" aria-labelledby="tab-btn-image" hidden>
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择或拖入图片（PNG、JPG、WebP、BMP，最大 12 MB）">
+            <div class="dropzone-empty" id="drop-empty">
+              <span class="dz-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+              <span class="dz-title">点击选择，或把图片拖到这里</span>
+              <span class="dz-sub">PNG · JPG · WebP · BMP <i>≤ 12 MB</i></span>
+            </div>
+            <div class="dropzone-preview" id="drop-preview" hidden>
+              <img id="image-preview" alt="待转换图片的预览">
+              <div class="drop-meta">
+                <span class="drop-name" id="image-name">—</span>
+                <span class="drop-dims" id="image-dims">—</span>
+              </div>
+              <span class="drop-replace">点击或拖入以更换</span>
+            </div>
+          </div>
+          <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/bmp,.png,.jpg,.jpeg,.webp,.bmp" hidden>
+          <div class="image-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="btn-demo-image">载入示例图 · 像素远山</button>
+            <span class="image-hint">不解析 SVG / PDF</span>
+          </div>
+
+          <div class="field-head">
+            <span class="label">高度场模式</span><span class="field-en">HEIGHT MODE</span>
+          </div>
+          <div class="segmented" id="relief-modes" role="group" aria-label="高度场模式"></div>
+          <p class="mode-hint" id="relief-mode-hint"></p>
+
+          <div class="field-head">
+            <span class="label">浮雕参数</span><span class="field-en">RELIEF PARAMETERS</span>
+          </div>
+          <div class="params" id="relief-params"></div>
+          <p class="pillow-note" id="pillow-note" hidden>图片浮雕需要 Pillow：<code>pip install -r requirements.txt</code>。文本生成与全部导出不受影响。</p>
+          <p class="form-error" id="image-error" role="alert" hidden></p>
+          <button type="button" class="btn btn-primary btn-generate" id="btn-generate-image">
+            <span class="btn-main"><span class="btn-step">RUN</span>生成浮雕网格</span>
+            <svg class="icon"><use href="#i-arrow"></use></svg>
+          </button>
+          <p class="generate-note">亮度 / Sobel 边缘 → 高度场 → 封闭浮雕底板</p>
+        </div>
+      </section>
+
+      <section class="stage" aria-label="三维预览与统计">
+        <div class="viewport" id="viewport">
+          <canvas id="gl" tabindex="0" aria-label="三维网格预览。拖动旋转，滚轮缩放，右键拖动平移，方向键也可旋转。"></canvas>
+          <span class="vp-corner tl" aria-hidden="true"></span>
+          <span class="vp-corner tr" aria-hidden="true"></span>
+          <span class="vp-corner bl" aria-hidden="true"></span>
+          <span class="vp-corner br" aria-hidden="true"></span>
+          <div class="vp-top-left">
+            <span class="live-dot"></span><span class="vp-kicker">LIVE PREVIEW</span>
+            <span class="vp-name" id="vp-name">—</span>
+          </div>
+          <div class="vp-tools" role="toolbar" aria-label="预览工具">
+            <button type="button" class="tool-btn is-active" id="btn-autorotate" aria-pressed="true" title="自动旋转"><svg class="icon"><use href="#i-rotate"></use></svg><span>自动旋转</span></button>
+            <button type="button" class="tool-btn" id="btn-wireframe" aria-pressed="false" title="线框叠加"><svg class="icon"><use href="#i-wire"></use></svg><span>线框</span></button>
+            <button type="button" class="tool-btn" id="btn-reset-view" title="重置视角"><svg class="icon"><use href="#i-focus"></use></svg><span>复位</span></button>
+          </div>
+          <div class="vp-badge" id="vp-badge"><span class="badge-dot"></span><span id="vp-badge-text">等待生成</span></div>
+          <div class="vp-empty" id="vp-empty">
+            <svg class="empty-glyph" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32 8 54 20.5v23L32 56 10 43.5v-23Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M32 8v24m0 0 22-11.5M32 32 10 20.5M32 32v24" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+              <path d="M32 32 44 25.8v12.4L32 46.2Z" fill="currentColor" opacity=".8"/>
+            </svg>
+            <p class="empty-title" id="empty-title">等待第一件作品</p>
+            <p class="empty-sub" id="empty-sub">在左侧点击示例，或上传图片生成浮雕</p>
+          </div>
+          <div class="vp-loading" id="vp-loading" hidden><span class="spinner"></span><span>正在计算真实网格…</span></div>
+          <div class="vp-hint" aria-hidden="true">
+            <span><b>左键拖动</b> 旋转</span><span><b>滚轮</b> 缩放</span><span><b>右键拖动</b> 平移</span>
+          </div>
+          <div class="vp-axis" aria-hidden="true"><canvas id="gizmo" width="120" height="120"></canvas></div>
+        </div>
+
+        <dl class="stat-strip" aria-label="网格统计">
+          <div class="stat"><dt>三角面 <span>TRIS</span></dt><dd id="stat-tris">—</dd></div>
+          <div class="stat"><dt>顶点 <span>VERTS</span></dt><dd id="stat-verts">—</dd></div>
+          <div class="stat stat-wide"><dt>包围盒 <span>BBOX · MM</span></dt><dd id="stat-bbox">—</dd></div>
+          <div class="stat"><dt>体积 <span>CM³</span></dt><dd id="stat-volume">—</dd></div>
+          <div class="stat"><dt>非流形边 <span>NON-MANIFOLD</span></dt><dd id="stat-nonmanifold">—</dd></div>
+          <div class="stat"><dt>水密 <span>WATERTIGHT</span></dt><dd id="stat-watertight">—</dd></div>
+        </dl>
+      </section>
+
+      <aside class="panel inspector" aria-label="网格体检与导出">
+        <div class="panel-head">
+          <span class="panel-index">02</span>
+          <h2>网格体检 <span>INSPECTOR</span></h2>
+        </div>
+
+        <div class="verdict is-idle" id="verdict">
+          <span class="verdict-icon"><svg class="icon" id="verdict-icon"><use href="#i-focus"></use></svg></span>
+          <div class="verdict-text">
+            <div class="verdict-title" id="verdict-title">尚未生成</div>
+            <div class="verdict-sub" id="verdict-sub">生成后在这里显示基础打印体检结果</div>
+          </div>
+        </div>
+        <ul class="warnings" id="warnings" hidden></ul>
+
+        <div class="field-head"><span class="label">拓扑与几何</span><span class="field-en">TOPOLOGY</span></div>
+        <dl class="spec-list">
+          <div><dt>有向体积</dt><dd id="spec-volume">—</dd></div>
+          <div><dt>表面积</dt><dd id="spec-area">—</dd></div>
+          <div><dt>边界边</dt><dd id="spec-boundary">—</dd></div>
+          <div><dt>非流形边</dt><dd id="spec-nonmanifold">—</dd></div>
+          <div><dt>绕序不一致边</dt><dd id="spec-inconsistent">—</dd></div>
+          <div><dt>退化三角面</dt><dd id="spec-degenerate">—</dd></div>
+          <div><dt>连通分量</dt><dd id="spec-components">—</dd></div>
+        </dl>
+
+        <div class="field-head"><span class="label">设计信息</span><span class="field-en">DESIGN</span></div>
+        <dl class="design-list" id="design-info">
+          <div><dt>造型</dt><dd>—</dd></div>
+        </dl>
+
+        <div class="field-head"><span class="label">导出</span><span class="field-en">DOWNLOAD</span><span class="hint">单位 mm</span></div>
+        <div class="exports" id="exports">
+          <button type="button" class="export-btn" data-format="stl" disabled>
+            <span class="export-fmt">STL</span><span class="export-desc">二进制 · 3D 打印首选</span>
+            <svg class="icon"><use href="#i-download"></use></svg>
+          </button>
+          <button type="button" class="export-btn" data-format="obj" disabled>
+            <span class="export-fmt">OBJ</span><span class="export-desc">Wavefront · 含平滑法线</span>
+            <svg class="icon"><use href="#i-download"></use></svg>
+          </button>
+          <button type="button" class="export-btn" data-format="glb" disabled>
+            <span class="export-fmt">GLB</span><span class="export-desc">glTF 2.0 · 单文件含材质</span>
+            <svg class="icon"><use href="#i-download"></use></svg>
+          </button>
+        </div>
+        <p class="inspector-foot">体检是几何启发式：水密 / 流形 / 绕序 / 体积 / 最小壁厚，不是切片器验证，也不检查自相交。</p>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span><b>MeshMint</b> v1.0.0</span>
+      <span class="footer-sep" aria-hidden="true"></span>
+      <span class="footer-mid">参数化程序几何 + 图片高度场，不是神经网络扩散模型</span>
+      <span class="footer-right">纯本地 · 无 CDN · 不上传</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">MeshMint 需要启用 JavaScript 才能生成和预览模型。</p></noscript>
+  <script src="/static/app.js"></script>
+</body>
+</html>

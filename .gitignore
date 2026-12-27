@@ -1,0 +1,31 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments and builds
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# Local scratch output
+out/
+*.tmp
+meshmint-relief-*.stl
+meshmint-relief-*.obj
+meshmint-relief-*.glb
+
+# Editor / OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Browser automation profiles / screenshots scratch
+.chrome-profile/
